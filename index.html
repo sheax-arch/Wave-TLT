@@ -3,41 +3,44 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TLT Wave</title>
 <style>
-*{box-sizing:border-box;margin:0}html,body{height:100%;background:#081120;color:#eef5ff;font:14px system-ui,sans-serif}
-button,input,select,textarea{font:inherit;color:inherit;background:#12203a;border:1px solid #243a62;border-radius:10px;padding:8px 14px}
-button{cursor:pointer}.go,.on{background:#38bdf8;border-color:#38bdf8;color:#04121f;font-weight:700}
-#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{display:flex;align-items:center;gap:14px;padding:8px 18px;border-bottom:1px solid #1b2c4c}
-header b{font-size:20px;letter-spacing:1px;margin-right:auto}header svg{width:42px;height:36px}
-.body{flex:1;min-height:0;display:flex}
-aside{width:150px;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:2px}
-aside button{background:none;border-color:transparent;text-align:left;padding:5px 10px}aside button.on{background:#38bdf8}
-main{flex:1;overflow:auto;padding:14px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}
-.card{padding:0;background:none;border:0;text-align:left}
-.pic{aspect-ratio:2/3;border-radius:12px;background:linear-gradient(160deg,#1d4ed8,#0e7490) center/cover;transition:transform .2s;margin-bottom:6px}
-.card:hover .pic,.card:focus .pic{transform:translateY(-5px)}
-dialog{margin:auto;width:min(700px,94vw);max-height:92vh;background:#0c182e;color:inherit;border:1px solid #243a62;border-radius:16px;padding:16px}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#07090f;color:#f3f6ff;font:16px system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;background:#1b2233;border:2px solid transparent;border-radius:30px;padding:8px 18px}
+button{cursor:pointer}.go{background:#38bdf8;color:#04121f;font-weight:700}
+button:focus,input:focus,select:focus,textarea:focus{outline:0;border-color:#fff}
+header{position:fixed;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;padding:12px 4vw;background:linear-gradient(#000d,transparent)}
+header>*{margin-right:10px}header svg{width:40px;height:35px}header b{font-size:20px}
+nav{flex:1;white-space:nowrap;overflow:auto}nav button{background:none;margin-right:4px}nav button.on{background:#ffffff2b;font-weight:700}
+header input{width:150px}
+#hero{height:66vh;min-height:250px;display:flex;align-items:flex-end;padding:0 4vw 20px;background:#14213d center/cover;position:relative}
+#hero:before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,#07090fe6,transparent 70%),linear-gradient(transparent 50%,#07090f)}
+#hero div{position:relative;max-width:520px}#hero h1{font-size:6vh;margin-bottom:8px}#hero p{margin-bottom:12px}#hero button{margin-right:8px}
+h2{font-size:18px;margin:8px 4vw}
+.line{display:flex;overflow-x:auto;padding:8px 4vw 14px}
+.card{flex:0 0 22vw;max-width:300px;margin-right:14px;padding:0;background:none;border:0;border-radius:8px;text-align:left}
+.pic{padding-top:56%;border-radius:8px;border:3px solid transparent;background:linear-gradient(135deg,#1d4ed8,#0e7490) center/cover;margin-bottom:6px;transition:transform .2s}
+.card:focus .pic,.card:hover .pic{border-color:#fff;transform:scale(1.06)}
+dialog{margin:auto;width:92%;max-width:760px;max-height:92vh;overflow:auto;background:#101625;color:inherit;border:1px solid #2b3654;border-radius:16px;padding:18px}
 dialog::backdrop{background:#000d}
-video,iframe{display:block;width:100%;height:58vh;border:0;background:#000;margin:10px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.f{display:grid;gap:6px;margin:8px 0}.f textarea,.f input,.f select{width:100%}
+video,iframe{display:block;width:100%;height:56vh;border:0;background:#000;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;margin:8px 0}.row>*{margin:0 8px 6px 0}
+.f>*{display:block;width:100%;margin:6px 0}.f input,.f textarea,.f select{width:100%}[hidden]{display:none!important}
 #st{position:fixed;bottom:10px;right:10px;z-index:5;color:#38bdf8}
-#rotate{display:none;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center}
+#rotate{display:none;position:fixed;top:0;left:0;right:0;bottom:0;align-items:center;justify-content:center;flex-direction:column;text-align:center}
 @media(orientation:portrait){#rotate{display:flex}#app,dialog{display:none}}
 </style></head><body>
 <div id="rotate"><h2>Tourne ton écran</h2><p>TLT Wave s’ouvre seulement en paysage.</p></div>
 <div id="app">
 <header>
 <svg viewBox="0 0 64 56" aria-hidden="true"><path d="M31 4v30H12Z" fill="#eef5ff"/><path d="M35 12l15 22H35Z" fill="#38bdf8"/><path d="M8 37h48l-8 8H17Z" fill="#eef5ff"/><path d="M2 49q8-6 15 0t15 0 15 0 15 0" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/></svg>
-<b>TLT Wave</b><input id="q" placeholder="Chercher" aria-label="Chercher"><button id="adm">Admin</button></header>
-<div class="body"><aside></aside><main><div id="grid"></div></main></div></div>
+<b>TLT Wave</b><nav></nav><input id="q" placeholder="Chercher" aria-label="Chercher"><button id="adm">Admin</button></header>
+<div id="hero"></div><div id="rows"></div></div>
 <dialog id="dlg"></dialog><div id="st" role="status"></div>
 <script>
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};
 const CODE='tlt2026'; // change ton code ici
-const TYPES=['Tout','Films','Séries','Anime','Animation','Film IA','Action','Aventure','Comédie','Drame','Fantastique','Horreur','Romance','Science-fiction','Thriller'],CATS=TYPES.slice(3);
+const TYPES=['Accueil','Films','Séries','Anime','Animation','Film IA','Action','Aventure','Comédie','Drame','Fantastique','Horreur','Romance','Science-fiction','Thriller'],CATS=TYPES.slice(3);
 const $=s=>document.querySelector(s),dlg=$('#dlg');
-let films=[],type='Tout',q='',busy=false,unlocked=false,gh={repo:'',token:''};
+let films=[],type='Accueil',q='',busy=false,unlocked=false,gh={repo:'',token:''};
 try{gh=JSON.parse(localStorage.getItem('tltgh'))||gh}catch(e){}
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const btn=(t,fn,c='')=>el('button',{type:'button',textContent:t,onclick:fn,className:c});
@@ -45,15 +48,23 @@ const say=t=>{$('#st').textContent=t;(dlg.open?dlg:document.body).append($('#st'
 function open(...k){dlg.replaceChildren(btn('Fermer',()=>dlg.close()),...k);if(!dlg.open)dlg.showModal()}
 dlg.onclose=()=>{document.body.append($('#st'));dlg.replaceChildren()};
 
+function match(f){return (type==='Accueil'||f.cat===type||(type==='Films'&&f.kind==='film')||(type==='Séries'&&f.kind==='serie'))&&f.title.toLowerCase().includes(q)}
+const img=u=>u?'url("'+encodeURI(u)+'")':'';
+function card(f){const pic=el('div',{className:'pic'});if(f.poster)pic.style.backgroundImage=img(f.poster);
+  const c=btn('',()=>show(f),'card');c.append(pic,el('div',{textContent:f.title}));return c}
 function render(){
-  $('aside').replaceChildren(...TYPES.map(t=>btn(t,()=>{type=t;render()},t===type?'on':'')));
-  const l=films.filter(f=>(type==='Tout'||f.cat===type||(type==='Films'&&f.kind==='film')||(type==='Séries'&&f.kind==='serie'))&&f.title.toLowerCase().includes(q));
-  $('#grid').replaceChildren(...l.map(f=>{const pic=el('div',{className:'pic'});if(f.poster)pic.style.backgroundImage='url("'+encodeURI(f.poster)+'")';
-    const c=btn('',()=>show(f),'card');c.append(pic,el('div',{textContent:f.title}));return c}));
-  if(!l.length)$('#grid').append(el('p',{textContent:'Aucun titre ici.'}));
+  $('nav').replaceChildren(...['Accueil','Films','Séries','Anime','Animation','Film IA'].map(t=>btn(t,()=>{type=t;render();$('nav .on').focus()},t===type?'on':'')));
+  const l=films.filter(match),h=l[l.length-1],hero=$('#hero');
+  hero.style.backgroundImage=h?img(h.poster):'';
+  const box=el('div',{},el('h1',{textContent:h?h.title:'TLT Wave'}),el('p',{textContent:h?(h.desc||h.cat):'Aucun titre ici pour l’instant.'}));
+  if(h)box.append(btn('▶ Lecture',()=>show(h),'go'));
+  hero.replaceChildren(box);
+  const groups=[['Nouveautés',l.slice().reverse()]].concat(CATS.map(c=>[c,l.filter(f=>f.cat===c)]));
+  const out=[];groups.forEach(g=>{if(g[1].length)out.push(el('h2',{textContent:g[0]}),el('div',{className:'line'},...g[1].map(card)))});
+  $('#rows').replaceChildren(...out);
 }
 function show(f,i=0){
-  const s=f.kind==='serie',u=s?f.episodes[i]?.video:f.video;
+  const s=f.kind==='serie',u=s?(f.episodes[i]||{}).video:f.video;
   let p=el('p',{textContent:'Vidéo pas encore disponible.'});
   const y=u&&u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
   if(y)p=el('iframe',{src:'https://www.youtube.com/embed/'+y[1],allow:'fullscreen; encrypted-media'});
@@ -62,7 +73,7 @@ function show(f,i=0){
 }
 
 async function api(path,opt={}){
-  const r=await fetch('https://api.github.com/repos/'+gh.repo+'/contents/'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json'}});
+  const r=await fetch('https://api.github.com/repos/'+gh.repo+'/contents/'+path,Object.assign({cache:'no-store',headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json'}},opt));
   if(r.status===404&&!opt.method)return null;
   if(!r.ok)throw Error('GitHub a refusé ('+r.status+'). Vérifie le dépôt et le token.');
   return r.json();
@@ -105,21 +116,38 @@ function edit(f){
   const kind=el('select',{},el('option',{value:'film',textContent:'Film'}),el('option',{value:'serie',textContent:'Série'})),cat=el('select',{},...CATS.map(c=>el('option',{textContent:c})));
   kind.value=d.kind;cat.value=d.cat;
   const pf=el('input',{type:'file',accept:'image/*'}),vf=el('input',{type:'file',accept:'video/*'});
-  const s=el('input',{type:'number',value:d.episodes.at(-1)?.s||1}),n=el('input',{type:'number',value:(d.episodes.at(-1)?.n||0)+1}),et=el('input',{placeholder:'Titre de l’épisode'}),ef=el('input',{type:'file',accept:'video/*'});
-  const film=el('label',{},'Vidéo du film ',vf),serie=el('div',{className:'f'},'Nouvel épisode : saison, numéro, titre, vidéo',s,n,et,ef);
+  const vl=el('input',{value:d.video||'',placeholder:'ou lien vidéo (YouTube, MP4)'}),el2=el('input',{placeholder:'ou lien de l’épisode'});
+  const last=d.episodes[d.episodes.length-1]||{s:1,n:0};
+  const s=el('input',{type:'number',value:last.s}),n=el('input',{type:'number',value:last.n+1}),et=el('input',{placeholder:'Titre de l’épisode'}),ef=el('input',{type:'file',accept:'video/*'});
+  const film=el('div',{},'Vidéo du film ',vf,vl),serie=el('div',{className:'f'},'Nouvel épisode : saison, numéro, titre, vidéo',s,n,et,ef,el2);
   const sync=()=>{film.hidden=kind.value==='serie';serie.hidden=!film.hidden};kind.onchange=sync;sync();
   const save=()=>run(async()=>{
     if(!title.value.trim())throw Error('Écris un titre.');
     Object.assign(d,{title:title.value.trim(),desc:desc.value,kind:kind.value,cat:cat.value});
     if(pf.files[0])d.poster=await upload(pf.files[0],'affiches');
-    if(d.kind==='film'&&vf.files[0])d.video=await upload(vf.files[0],'videos');
-    if(d.kind==='serie'&&ef.files[0]){d.episodes.push({s:+s.value,n:+n.value,titre:et.value,video:await upload(ef.files[0],'videos')});d.episodes.sort((a,b)=>a.s-b.s||a.n-b.n)}
+    if(d.kind==='film')d.video=vf.files[0]?await upload(vf.files[0],'videos'):vl.value.trim();
+    if(d.kind==='serie'&&(ef.files[0]||el2.value.trim())){d.episodes.push({s:+s.value,n:+n.value,titre:et.value,video:ef.files[0]?await upload(ef.files[0],'videos'):el2.value.trim()});d.episodes.sort((a,b)=>a.s-b.s||a.n-b.n)}
     await change(l=>{const i=l.findIndex(x=>x.id===d.id);i<0?l.push(d):l[i]=d});
     edit(d);
   });
   open(el('div',{className:'f'},title,kind,cat,desc,el('label',{},'Affiche ',pf),film,serie),
     el('p',{textContent:d.episodes.length+' épisode(s) enregistré(s)'}),el('div',{className:'row'},btn('Enregistrer',save,'go'),btn('Retour',admin)));
 }
+// télécommande : flèches = se déplacer, OK = valider, Retour = fermer
+addEventListener('keydown',e=>{
+  const k=e.keyCode;
+  if((k===10009||k===27)&&dlg.open){e.preventDefault();dlg.close();return}
+  if(k<37||k>40)return;
+  const a=document.activeElement;
+  if(/INPUT|TEXTAREA|SELECT|VIDEO/.test(a.tagName)&&(k===37||k===39))return;
+  const all=Array.from((dlg.open?dlg:document).querySelectorAll('button,input,select,textarea,video')).filter(x=>x.offsetParent!==null||x.closest('header'));
+  if(all.indexOf(a)<0){e.preventDefault();if(all[0])all[0].focus();return}
+  const r=a.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=k===37||k===39,dir=k<39?-1:1;
+  let best,score=1e9;
+  all.forEach(b=>{if(b===a)return;const q=b.getBoundingClientRect(),dx=q.left+q.width/2-x,dy=q.top+q.height/2-y,m=(h?dx:dy)*dir;
+    if(m<=5)return;const v=m+Math.abs(h?dy:dx)*(h?5:2);if(v<score){score=v;best=b}});
+  if(best){e.preventDefault();best.focus();best.scrollIntoView({block:'center',inline:'nearest'})}
+});
 $('#adm').onclick=admin;
 $('#q').oninput=e=>{q=e.target.value.toLowerCase();render()};
 addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
