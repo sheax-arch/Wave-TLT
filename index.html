@@ -44,9 +44,10 @@ let films=[],type='Accueil',q='',busy=false,unlocked=false,gh={repo:'',token:''}
 try{gh=JSON.parse(localStorage.getItem('tltgh'))||gh}catch(e){}
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const btn=(t,fn,c='')=>el('button',{type:'button',textContent:t,onclick:fn,className:c});
-const say=t=>{$('#st').textContent=t;(dlg.open?dlg:document.body).append($('#st'))};
-function open(...k){dlg.replaceChildren(btn('Fermer',()=>dlg.close()),...k);if(!dlg.open)dlg.showModal()}
-dlg.onclose=()=>{document.body.append($('#st'));dlg.replaceChildren()};
+const st=$('#st');
+const say=t=>{st.textContent=t;(dlg.open?dlg:document.body).appendChild(st)};
+function open(...k){dlg.replaceChildren(btn('Fermer',()=>dlg.close()),...k);if(!dlg.open)dlg.showModal();dlg.appendChild(st)}
+dlg.onclose=()=>{document.body.appendChild(st);dlg.replaceChildren()};
 
 function match(f){return (type==='Accueil'||f.cat===type||(type==='Films'&&f.kind==='film')||(type==='Séries'&&f.kind==='serie'))&&f.title.toLowerCase().includes(q)}
 const img=u=>u?'url("'+encodeURI(u)+'")':'';
@@ -111,7 +112,7 @@ function admin(){
     ...films.map(f=>el('div',{className:'row'},f.title,btn('Modifier',()=>edit(f)),btn('Retirer',()=>{if(confirm('Retirer '+f.title+' du catalogue ? Les fichiers restent sur GitHub.'))run(async()=>{await change(l=>l.splice(l.findIndex(x=>x.id===f.id),1));admin()})}))));
 }
 function edit(f){
-  const d=f?structuredClone(f):{id:String(Date.now()),kind:'film',cat:'Anime',episodes:[]};
+  const d=f?JSON.parse(JSON.stringify(f)):{id:String(Date.now()),kind:'film',cat:'Anime',episodes:[]};
   const title=el('input',{value:d.title||'',placeholder:'Titre'}),desc=el('textarea',{value:d.desc||'',placeholder:'Description'});
   const kind=el('select',{},el('option',{value:'film',textContent:'Film'}),el('option',{value:'serie',textContent:'Série'})),cat=el('select',{},...CATS.map(c=>el('option',{textContent:c})));
   kind.value=d.kind;cat.value=d.cat;
