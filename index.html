@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TLT Wave</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#081120;color:#eef5ff;font:14px system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;background:#12203a;border:1px solid #243a62;border-radius:10px;padding:8px 14px}
+button{cursor:pointer}.go,.on{background:#38bdf8;border-color:#38bdf8;color:#04121f;font-weight:700}
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:14px;padding:8px 18px;border-bottom:1px solid #1b2c4c}
+header b{font-size:20px;letter-spacing:1px;margin-right:auto}header svg{width:42px;height:36px}
+.body{flex:1;min-height:0;display:flex}
+aside{width:150px;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:2px}
+aside button{background:none;border-color:transparent;text-align:left;padding:5px 10px}aside button.on{background:#38bdf8}
+main{flex:1;overflow:auto;padding:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}
+.card{padding:0;background:none;border:0;text-align:left}
+.pic{aspect-ratio:2/3;border-radius:12px;background:linear-gradient(160deg,#1d4ed8,#0e7490) center/cover;transition:transform .2s;margin-bottom:6px}
+.card:hover .pic,.card:focus .pic{transform:translateY(-5px)}
+dialog{margin:auto;width:min(700px,94vw);max-height:92vh;background:#0c182e;color:inherit;border:1px solid #243a62;border-radius:16px;padding:16px}
+dialog::backdrop{background:#000d}
+video,iframe{display:block;width:100%;height:58vh;border:0;background:#000;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.f{display:grid;gap:6px;margin:8px 0}.f textarea,.f input,.f select{width:100%}
+#st{position:fixed;bottom:10px;right:10px;z-index:5;color:#38bdf8}
+#rotate{display:none;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center}
+@media(orientation:portrait){#rotate{display:flex}#app,dialog{display:none}}
+</style></head><body>
+<div id="rotate"><h2>Tourne ton écran</h2><p>TLT Wave s’ouvre seulement en paysage.</p></div>
+<div id="app">
+<header>
+<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M31 4v30H12Z" fill="#eef5ff"/><path d="M35 12l15 22H35Z" fill="#38bdf8"/><path d="M8 37h48l-8 8H17Z" fill="#eef5ff"/><path d="M2 49q8-6 15 0t15 0 15 0 15 0" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/></svg>
+<b>TLT Wave</b><input id="q" placeholder="Chercher" aria-label="Chercher"><button id="adm">Admin</button></header>
+<div class="body"><aside></aside><main><div id="grid"></div></main></div></div>
+<dialog id="dlg"></dialog><div id="st" role="status"></div>
+<script>
+const CODE='tlt2026'; // change ton code ici
+const TYPES=['Tout','Films','Séries','Anime','Animation','Film IA','Action','Aventure','Comédie','Drame','Fantastique','Horreur','Romance','Science-fiction','Thriller'],CATS=TYPES.slice(3);
+const $=s=>document.querySelector(s),dlg=$('#dlg');
+let films=[],type='Tout',q='',busy=false,unlocked=false,gh={repo:'',token:''};
+try{gh=JSON.parse(localStorage.getItem('tltgh'))||gh}catch(e){}
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const btn=(t,fn,c='')=>el('button',{type:'button',textContent:t,onclick:fn,className:c});
+const say=t=>{$('#st').textContent=t;(dlg.open?dlg:document.body).append($('#st'))};
+function open(...k){dlg.replaceChildren(btn('Fermer',()=>dlg.close()),...k);if(!dlg.open)dlg.showModal()}
+dlg.onclose=()=>{document.body.append($('#st'));dlg.replaceChildren()};
+
+function render(){
+  $('aside').replaceChildren(...TYPES.map(t=>btn(t,()=>{type=t;render()},t===type?'on':'')));
+  const l=films.filter(f=>(type==='Tout'||f.cat===type||(type==='Films'&&f.kind==='film')||(type==='Séries'&&f.kind==='serie'))&&f.title.toLowerCase().includes(q));
+  $('#grid').replaceChildren(...l.map(f=>{const pic=el('div',{className:'pic'});if(f.poster)pic.style.backgroundImage='url("'+encodeURI(f.poster)+'")';
+    const c=btn('',()=>show(f),'card');c.append(pic,el('div',{textContent:f.title}));return c}));
+  if(!l.length)$('#grid').append(el('p',{textContent:'Aucun titre ici.'}));
+}
+function show(f,i=0){
+  const s=f.kind==='serie',u=s?f.episodes[i]?.video:f.video;
+  let p=el('p',{textContent:'Vidéo pas encore disponible.'});
+  const y=u&&u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+  if(y)p=el('iframe',{src:'https://www.youtube.com/embed/'+y[1],allow:'fullscreen; encrypted-media'});
+  else if(u&&!/^\s*(javascript|data):/i.test(u))p=el('video',{src:u,controls:true,playsInline:true});
+  open(el('h2',{textContent:f.title}),p,el('p',{textContent:f.desc||''}),el('div',{className:'row'},...(s?f.episodes.map((e,k)=>btn('S'+e.s+' É'+e.n+' '+e.titre,()=>show(f,k),k===i?'on':'')):[])));
+}
+
+async function api(path,opt={}){
+  const r=await fetch('https://api.github.com/repos/'+gh.repo+'/contents/'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json'}});
+  if(r.status===404&&!opt.method)return null;
+  if(!r.ok)throw Error('GitHub a refusé ('+r.status+'). Vérifie le dépôt et le token.');
+  return r.json();
+}
+async function remote(){
+  const j=await api('catalogue.json');if(!j)return{list:[]};
+  return{sha:j.sha,list:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))};
+}
+async function change(fn){
+  const {sha,list}=await remote();fn(list);
+  const content=btoa(Array.from(new TextEncoder().encode(JSON.stringify(list)),b=>String.fromCharCode(b)).join(''));
+  await api('catalogue.json',{method:'PUT',body:JSON.stringify({message:'catalogue',content,sha})});
+  films=list;render();
+}
+async function upload(file,dir){
+  if(file.size>50*1048576)throw Error(file.name+' dépasse 50 Mo.');
+  const content=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=ko;r.readAsDataURL(file)});
+  const path=dir+'/'+Date.now()+'-'+file.name.replace(/[^\w.-]+/g,'_');
+  say('Envoi de '+file.name+'…');
+  await api(path,{method:'PUT',body:JSON.stringify({message:'ajout',content})});
+  return path;
+}
+async function run(fn){
+  if(busy)return;busy=true;
+  try{await fn();say('Enregistré. Visible sur le site dans 1 à 2 minutes.')}catch(e){say(e.message)}
+  busy=false;
+}
+
+function admin(){
+  if(!unlocked){const c=el('input',{type:'password',placeholder:'Code admin'});
+    return open(el('div',{className:'f'},c,btn('Entrer',()=>{if(c.value===CODE){unlocked=true;say('');admin()}else say('Code incorrect.')},'go')))}
+  const r=el('input',{value:gh.repo,placeholder:'pseudo/nom-du-depot'}),t=el('input',{type:'password',value:gh.token,placeholder:'Token GitHub'});
+  open(el('h2',{textContent:'Admin'}),el('div',{className:'f'},r,t,btn('Connecter',()=>run(async()=>{gh={repo:r.value.trim(),token:t.value.trim()};films=(await remote()).list;try{localStorage.setItem('tltgh',JSON.stringify(gh))}catch(e){}render();admin()}))),
+    btn('Ajouter un film ou une série',()=>gh.token?edit():say('Connecte GitHub d’abord.'),'go'),
+    ...films.map(f=>el('div',{className:'row'},f.title,btn('Modifier',()=>edit(f)),btn('Retirer',()=>{if(confirm('Retirer '+f.title+' du catalogue ? Les fichiers restent sur GitHub.'))run(async()=>{await change(l=>l.splice(l.findIndex(x=>x.id===f.id),1));admin()})}))));
+}
+function edit(f){
+  const d=f?structuredClone(f):{id:String(Date.now()),kind:'film',cat:'Anime',episodes:[]};
+  const title=el('input',{value:d.title||'',placeholder:'Titre'}),desc=el('textarea',{value:d.desc||'',placeholder:'Description'});
+  const kind=el('select',{},el('option',{value:'film',textContent:'Film'}),el('option',{value:'serie',textContent:'Série'})),cat=el('select',{},...CATS.map(c=>el('option',{textContent:c})));
+  kind.value=d.kind;cat.value=d.cat;
+  const pf=el('input',{type:'file',accept:'image/*'}),vf=el('input',{type:'file',accept:'video/*'});
+  const s=el('input',{type:'number',value:d.episodes.at(-1)?.s||1}),n=el('input',{type:'number',value:(d.episodes.at(-1)?.n||0)+1}),et=el('input',{placeholder:'Titre de l’épisode'}),ef=el('input',{type:'file',accept:'video/*'});
+  const film=el('label',{},'Vidéo du film ',vf),serie=el('div',{className:'f'},'Nouvel épisode : saison, numéro, titre, vidéo',s,n,et,ef);
+  const sync=()=>{film.hidden=kind.value==='serie';serie.hidden=!film.hidden};kind.onchange=sync;sync();
+  const save=()=>run(async()=>{
+    if(!title.value.trim())throw Error('Écris un titre.');
+    Object.assign(d,{title:title.value.trim(),desc:desc.value,kind:kind.value,cat:cat.value});
+    if(pf.files[0])d.poster=await upload(pf.files[0],'affiches');
+    if(d.kind==='film'&&vf.files[0])d.video=await upload(vf.files[0],'videos');
+    if(d.kind==='serie'&&ef.files[0]){d.episodes.push({s:+s.value,n:+n.value,titre:et.value,video:await upload(ef.files[0],'videos')});d.episodes.sort((a,b)=>a.s-b.s||a.n-b.n)}
+    await change(l=>{const i=l.findIndex(x=>x.id===d.id);i<0?l.push(d):l[i]=d});
+    edit(d);
+  });
+  open(el('div',{className:'f'},title,kind,cat,desc,el('label',{},'Affiche ',pf),film,serie),
+    el('p',{textContent:d.episodes.length+' épisode(s) enregistré(s)'}),el('div',{className:'row'},btn('Enregistrer',save,'go'),btn('Retour',admin)));
+}
+$('#adm').onclick=admin;
+$('#q').oninput=e=>{q=e.target.value.toLowerCase();render()};
+addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
+render();
+fetch('catalogue.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(l=>{films=l;render()}).catch(()=>{});
+</script></body></html>
