@@ -24,7 +24,7 @@ dialog::backdrop{background:#000d}
 video,iframe{display:block;width:100%;height:56vh;border:0;background:#000;margin:10px 0}
 .row{display:flex;flex-wrap:wrap;align-items:center;margin:8px 0}.row>*{margin:0 8px 6px 0}
 .f>*{display:block;width:100%;margin:6px 0}.f input,.f textarea,.f select{width:100%}[hidden]{display:none!important}
-#st{position:fixed;bottom:10px;right:10px;z-index:5;color:#38bdf8}
+#st{position:fixed;top:8px;left:10%;right:10%;z-index:5;background:#facc15;color:#111;font-weight:700;text-align:center;padding:10px;border-radius:12px}#st:empty{display:none}
 #rotate{display:none;position:fixed;top:0;left:0;right:0;bottom:0;align-items:center;justify-content:center;flex-direction:column;text-align:center}
 @media(orientation:portrait){#rotate{display:flex}#app,dialog{display:none}}
 </style></head><body>
@@ -76,7 +76,7 @@ function show(f,i=0){
 async function api(path,opt={}){
   const r=await fetch('https://api.github.com/repos/'+gh.repo+'/contents/'+path,Object.assign({cache:'no-store',headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json'}},opt));
   if(r.status===404&&!opt.method)return null;
-  if(!r.ok)throw Error('GitHub a refusé ('+r.status+'). Vérifie le dépôt et le token.');
+  if(!r.ok){const m=await r.json().then(j=>j.message,()=>'');throw Error('GitHub a refusé ('+r.status+') '+m)}
   return r.json();
 }
 async function remote(){
@@ -98,8 +98,8 @@ async function upload(file,dir){
   return path;
 }
 async function run(fn){
-  if(busy)return;busy=true;
-  try{await fn();say('Enregistré. Visible sur le site dans 1 à 2 minutes.')}catch(e){say(e.message)}
+  if(busy){say('Patiente, un envoi est déjà en cours…');return}busy=true;say('Enregistrement en cours, ne ferme pas la page…');
+  try{await fn();say('Enregistré. Visible sur le site dans 1 à 2 minutes.')}catch(e){say('Erreur : '+e.message)}
   busy=false;
 }
 
@@ -107,7 +107,7 @@ function admin(){
   if(!unlocked){const c=el('input',{type:'password',placeholder:'Code admin'});
     return open(el('div',{className:'f'},c,btn('Entrer',()=>{if(c.value===CODE){unlocked=true;say('');admin()}else say('Code incorrect.')},'go')))}
   const r=el('input',{value:gh.repo,placeholder:'pseudo/nom-du-depot'}),t=el('input',{type:'password',value:gh.token,placeholder:'Token GitHub'});
-  open(el('h2',{textContent:'Admin'}),el('div',{className:'f'},r,t,btn('Connecter',()=>run(async()=>{gh={repo:r.value.trim(),token:t.value.trim()};films=(await remote()).list;try{localStorage.setItem('tltgh',JSON.stringify(gh))}catch(e){}render();admin()}))),
+  open(el('h2',{textContent:'Admin (version 3)'}),el('div',{className:'f'},r,t,btn('Connecter',()=>run(async()=>{gh={repo:r.value.trim(),token:t.value.trim()};films=(await remote()).list;try{localStorage.setItem('tltgh',JSON.stringify(gh))}catch(e){}render();admin()}))),
     btn('Ajouter un film ou une série',()=>gh.token?edit():say('Connecte GitHub d’abord.'),'go'),
     ...films.map(f=>el('div',{className:'row'},f.title,btn('Modifier',()=>edit(f)),btn('Retirer',()=>{if(confirm('Retirer '+f.title+' du catalogue ? Les fichiers restent sur GitHub.'))run(async()=>{await change(l=>l.splice(l.findIndex(x=>x.id===f.id),1));admin()})}))));
 }
